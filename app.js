@@ -1,154 +1,154 @@
-/* «Мой ИИ-2026» — AI Wrapped для Stories. Без сборки, без бэкенда. */
+/* "My AI 2026" — AI Wrapped for Stories. No build step, no backend. */
 'use strict';
 
-/* ============================== НАСТРОЙКИ ============================== */
+/* ============================== SETTINGS ============================== */
 const CONFIG = {
-  // Адрес приложения: попадает в QR-код и подпись на карточке.
-  // Пока здесь заглушка, на реальном домене подставится адрес страницы автоматически.
+  // App URL: goes into the QR code and the caption on the card.
+  // If left as a placeholder, the page's own address is used.
   APP_URL: 'https://ai2026.unyly.org/',
-  HANDLE: 'alvasilev', // без «@»
+  HANDLE: 'alvasilev', // without "@"
   YEAR: 2026,
-  BONUS: 'там новые ИИ-инструменты',
+  BONUS: 'new AI tools drop there',
   QR_UTM: 'utm_source=ig_story&utm_medium=qr&utm_campaign=ai2026',
   DEBUG: /[?&]debug=1/.test(location.search),
 };
 
-/* ============================== АНАЛИТИКА ============================== */
+/* ============================== ANALYTICS ============================== */
 /**
- * Заглушка аналитики. События: app_open, inapp_browser, quiz_start, answer, back, result_view,
+ * Analytics stub. Events: app_open, inapp_browser, quiz_start, answer, back, result_view,
  * share_click, share_done, share_cancel, share_fallback, copy_handle, restart.
- * Подключить:
- *  • Plausible: добавить в index.html <script defer data-domain="…" src="https://plausible.io/js/script.tagged-events.js"></script>
- *    и здесь: window.plausible && window.plausible(event, { props });
- *  • Supabase: таблица events(event text, props jsonb, created_at timestamptz default now()) с RLS «insert only» и здесь:
+ * To connect:
+ *  • Plausible: add to index.html <script defer data-domain="…" src="https://plausible.io/js/script.tagged-events.js"></script>
+ *    and here: window.plausible && window.plausible(event, { props });
+ *  • Supabase: table events(event text, props jsonb, created_at timestamptz default now()) with RLS "insert only" and here:
  *    fetch(SUPABASE_URL + '/rest/v1/events', { method: 'POST', keepalive: true,
  *      headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
  *      body: JSON.stringify({ event, props }) });
- * Не отправляй ответы целиком с персональными данными — только коды вариантов и архетип.
+ * Never send full answers or personal data, only option codes and the archetype.
  */
 function track(event, props = {}) {
   if (CONFIG.DEBUG) console.debug('[track]', event, props);
 }
 
-/* ============================== КОНТЕНТ ============================== */
-// Ключи архетипов: arch, samurai, agent, biz, content, vibe, research, lazy
+/* ============================== CONTENT ============================== */
+// Archetype keys: arch, samurai, agent, biz, content, vibe, research, lazy
 const QUESTIONS = [
   {
     id: 'tool',
-    q: 'Какой ИИ был с тобой чаще всего в 2026?',
+    q: 'Which AI did you use most in 2026?',
     options: [
       { t: 'ChatGPT', short: 'ChatGPT', w: { samurai: 2, content: 1, biz: 1 } },
       { t: 'Claude', short: 'Claude', w: { arch: 2, agent: 1, research: 1 } },
-      { t: 'ИИ прямо в редакторе кода', s: 'Cursor, Claude Code, Copilot', short: 'ИИ в IDE', w: { vibe: 3, arch: 1 } },
-      { t: 'Генераторы картинок и видео', s: 'Midjourney, Nano Banana, Veo', short: 'Генераторы', w: { content: 3 } },
-      { t: 'Perplexity и ИИ-поиск', short: 'Perplexity', w: { research: 3 } },
-      { t: 'Все сразу, 12 вкладок', short: '12 вкладок', w: { samurai: 2, agent: 1, lazy: 1 } },
+      { t: 'AI right in my code editor', s: 'Cursor, Claude Code, Copilot', short: 'AI in my IDE', w: { vibe: 3, arch: 1 } },
+      { t: 'Image & video generators', s: 'Midjourney, Nano Banana, Veo', short: 'Generators', w: { content: 3 } },
+      { t: 'Perplexity & AI search', short: 'Perplexity', w: { research: 3 } },
+      { t: 'All of them, 12 tabs open', short: '12 tabs', w: { samurai: 2, agent: 1, lazy: 1 } },
     ],
   },
   {
     id: 'goal',
-    q: 'Для чего ты чаще всего его звал?',
+    q: 'What did you use it for most?',
     options: [
-      { t: 'Код и продукты', w: { vibe: 2, arch: 2 } },
-      { t: 'Контент', s: 'тексты, визуал, видео', w: { content: 3 } },
-      { t: 'Бизнес и продажи', w: { biz: 3 } },
-      { t: 'Учёба и исследования', w: { research: 3 } },
-      { t: 'Автоматизация рутины', w: { lazy: 2, agent: 2 } },
+      { t: 'Code & products', w: { vibe: 2, arch: 2 } },
+      { t: 'Content', s: 'copy, visuals, video', w: { content: 3 } },
+      { t: 'Business & sales', w: { biz: 3 } },
+      { t: 'Learning & research', w: { research: 3 } },
+      { t: 'Automating busywork', w: { lazy: 2, agent: 2 } },
     ],
   },
   {
     id: 'hours',
-    q: 'Сколько часов в неделю ИИ тебе экономит?',
+    q: 'How many hours a week does AI save you?',
     options: [
-      { t: 'Меньше 2', v: 1, w: { research: 1 } },
-      { t: '2–5 часов', v: 3.5, w: { samurai: 1 } },
-      { t: '5–10 часов', v: 7.5, w: { biz: 1, content: 1 } },
-      { t: '10–20 часов', v: 15, w: { lazy: 2, arch: 1 } },
-      { t: '20+ часов', s: 'почти ещё одна работа', v: 25, w: { lazy: 3, agent: 1 } },
+      { t: 'Under 2', v: 1, w: { research: 1 } },
+      { t: '2–5 hours', v: 3.5, w: { samurai: 1 } },
+      { t: '5–10 hours', v: 7.5, w: { biz: 1, content: 1 } },
+      { t: '10–20 hours', v: 15, w: { lazy: 2, arch: 1 } },
+      { t: '20+ hours', s: 'basically a second job', v: 25, w: { lazy: 3, agent: 1 } },
     ],
   },
   {
     id: 'crazy',
-    q: 'Самое безумное, что ты сделал с ИИ?',
+    q: 'Craziest thing you did with AI?',
     options: [
-      { t: 'Запустил продукт за выходные', w: { vibe: 2, biz: 2 } },
-      { t: 'Оставил агента работать на ночь', w: { agent: 3 } },
-      { t: 'Спорил с ним в 3 ночи и проиграл', w: { samurai: 2, research: 1 } },
-      { t: 'Сделал ролик целиком нейросетями', w: { content: 3 } },
-      { t: 'Собрал систему, где ИИ говорит с ИИ', w: { arch: 3, agent: 1 } },
-      { t: 'Доверил ему решение, которое боялся принять', w: { biz: 1, research: 1, samurai: 1 } },
+      { t: 'Shipped a product in a weekend', w: { vibe: 2, biz: 2 } },
+      { t: 'Left an agent running overnight', w: { agent: 3 } },
+      { t: 'Argued with it at 3 a.m. and lost', w: { samurai: 2, research: 1 } },
+      { t: 'Made a whole video with AI only', w: { content: 3 } },
+      { t: 'Built a system where AI talks to AI', w: { arch: 3, agent: 1 } },
+      { t: 'Let it make a call I was scared to make', w: { biz: 1, research: 1, samurai: 1 } },
     ],
   },
   {
     id: 'prompts',
-    q: 'Сколько промптов в день ты пишешь?',
+    q: 'How many prompts do you write a day?',
     options: [
-      { t: 'До 10', s: 'но каждый точный', v: 7, w: { lazy: 2 } },
+      { t: 'Under 10', s: 'but every one is sharp', v: 7, w: { lazy: 2 } },
       { t: '10–30', v: 20, w: { biz: 1, content: 1 } },
       { t: '30–100', v: 60, w: { arch: 1, vibe: 1 } },
       { t: '100+', v: 150, w: { samurai: 2, vibe: 1 } },
-      { t: 'Не считаю, я живу в чате', v: 250, w: { samurai: 3 } },
+      { t: 'Lost count, I live in the chat', v: 250, w: { samurai: 3 } },
     ],
   },
   {
     id: 'plan',
-    q: 'Твой план на 2027?',
+    q: 'Your plan for 2027?',
     options: [
-      { t: 'Запустить свой ИИ-продукт', short: 'свой ИИ-продукт', w: { biz: 2, arch: 1 } },
-      { t: 'Армия агентов вместо рутины', short: 'армия агентов', w: { agent: 3 } },
-      { t: 'Разобраться глубоко: ML, дообучение', short: 'глубже в ML', w: { research: 2, arch: 1 } },
-      { t: 'Зарабатывать на ИИ-навыках', short: 'монетизировать ИИ', w: { biz: 2, content: 1 } },
-      { t: 'Чтобы ИИ работал, а я — нет', short: 'ИИ работает, я — нет', w: { lazy: 3 } },
+      { t: 'Launch my own AI product', short: 'launch my AI product', w: { biz: 2, arch: 1 } },
+      { t: 'An army of agents doing the busywork', short: 'an army of agents', w: { agent: 3 } },
+      { t: 'Go deep: ML, fine-tuning', short: 'go deeper into ML', w: { research: 2, arch: 1 } },
+      { t: 'Make money with AI skills', short: 'monetize AI', w: { biz: 2, content: 1 } },
+      { t: 'AI works, I don’t', short: 'AI works, I don’t', w: { lazy: 3 } },
     ],
   },
 ];
 
-// rarity — базовая «редкость» в %, оценочная модель (заменить реальным распределением после ~1000 прохождений).
+// rarity: base rarity in %, an estimate (replace with the real distribution after ~1000 runs).
 const ARCHETYPES = {
   arch: {
-    name: 'ИИ-архитектор', rarity: 6,
-    tagline: 'Ты не пишешь промпты — ты проектируешь системы, где промпты пишут себя сами.',
-    desc: 'Видишь пайплайн там, где другие видят чат. Модели для тебя — детали конструктора, а лучший код — тот, что работает без тебя.',
+    name: 'AI Architect', rarity: 6,
+    tagline: 'You don’t write prompts. You design systems where prompts write themselves.',
+    desc: 'You see a pipeline where others see a chat. Models are building blocks to you, and the best code is the code that runs without you.',
   },
   samurai: {
-    name: 'Промпт-самурай', rarity: 14,
-    tagline: 'Один точный промпт вместо десяти уточнений. Твой чат — это додзё.',
-    desc: 'Ты знаешь, как говорить с моделью, чтобы она выдала лучшее с первого раза. Контекст, роль, формат — на автомате.',
+    name: 'Prompt Samurai', rarity: 14,
+    tagline: 'One precise prompt instead of ten follow-ups. Your chat is a dojo.',
+    desc: 'You know how to talk to a model so it nails it on the first try. Context, role, format: pure muscle memory.',
   },
   agent: {
-    name: 'Агентовод', rarity: 5,
-    tagline: 'Пока ты спишь, твои агенты работают. И их становится больше.',
-    desc: 'Ты не делаешь задачи — ты раздаёшь их агентам и принимаешь результат. Твой главный навык 2026 — делегировать машинам.',
+    name: 'Agent Wrangler', rarity: 5,
+    tagline: 'While you sleep, your agents work. And there are more of them every week.',
+    desc: 'You don’t do tasks. You hand them to agents and review the output. Your top skill of 2026: delegating to machines.',
   },
   biz: {
-    name: 'Нейро-предприниматель', rarity: 9,
-    tagline: 'ИИ для тебя — не игрушка, а сотрудник месяца без зарплаты.',
-    desc: 'Считаешь ИИ в часах и деньгах. Проверяешь гипотезы за вечер и запускаешь то, на что раньше нужна была команда.',
+    name: 'AI Entrepreneur', rarity: 9,
+    tagline: 'AI isn’t a toy to you. It’s employee of the month, with no salary.',
+    desc: 'You measure AI in hours and dollars. You test ideas in an evening and launch what used to take a whole team.',
   },
   content: {
-    name: 'Контент-алхимик', rarity: 13,
-    tagline: 'Из одной идеи — десять форматов. Нейросети — твоя студия и монтажка.',
-    desc: 'Ты превращаешь мысли в тексты, картинки и ролики быстрее, чем другие пишут ТЗ. Вкус — твоё главное преимущество.',
+    name: 'Content Alchemist', rarity: 13,
+    tagline: 'One idea, ten formats. AI is your studio and your edit suite.',
+    desc: 'You turn thoughts into posts, images and videos faster than others write a brief. Taste is your unfair advantage.',
   },
   vibe: {
-    name: 'Вайб-кодер', rarity: 10,
-    tagline: 'Описываешь, ИИ пишет, ты деплоишь. Продукт за выходные — обычная пятница.',
-    desc: 'Скорость — твоё всё. Ты держишь в голове идею, а не синтаксис, и шипишь раньше, чем остальные дочитают документацию.',
+    name: 'Vibe Coder', rarity: 10,
+    tagline: 'You describe, AI writes, you deploy. A product in a weekend is just a regular Friday.',
+    desc: 'Speed is everything. You hold the idea in your head, not the syntax, and you ship before others finish reading the docs.',
   },
   research: {
-    name: 'Нейро-исследователь', rarity: 11,
-    tagline: 'Задаёшь вопросы, которых ИИ не ждал, и знаешь, где он ошибается.',
-    desc: 'Для тебя нейросеть — собеседник и лаборатория. Ты проверяешь источники и разбираешься, как всё устроено внутри.',
+    name: 'AI Researcher', rarity: 11,
+    tagline: 'You ask questions AI didn’t see coming, and you know where it gets things wrong.',
+    desc: 'To you, AI is a sparring partner and a lab. You check sources and dig into how things work under the hood.',
   },
   lazy: {
-    name: 'Ленивый гений', rarity: 8,
-    tagline: 'Автоматизировал всё, что повторяется дважды. Работаешь меньше — успеваешь больше.',
-    desc: 'Ты не любишь рутину, и ИИ это знает. Твой рабочий день короче, чем у коллег, а результатов — больше.',
+    name: 'Lazy Genius', rarity: 8,
+    tagline: 'Automated everything that happens twice. Work less, get more done.',
+    desc: 'You hate busywork, and AI knows it. Your workday is shorter than everyone else’s, and you get more done.',
   },
 };
 const ORDER = ['arch', 'agent', 'biz', 'vibe', 'lazy', 'research', 'content', 'samurai'];
 
-/* ============================== ЛОГИКА ============================== */
+/* ============================== LOGIC ============================== */
 const $ = (id) => document.getElementById(id);
 const state = { step: 0, answers: [], result: null, file: null, blobUrl: null };
 
@@ -177,7 +177,7 @@ function compute(answers) {
   const yearHours = Math.round((hours * 48) / 5) * 5 || 5;
   const yearPrompts = Math.round((prompts * 300) / 100) * 100;
 
-  // Редкость: база архетипа × «экстремальность» ответов, плюс детерминированный сдвиг от комбинации.
+  // Rarity: archetype base × how extreme the answers are, plus a deterministic shift from the combination.
   let r = A.rarity;
   if (hours >= 25) r *= 0.75;
   if (prompts >= 150) r *= 0.8;
@@ -195,9 +195,9 @@ function compute(answers) {
   };
 }
 
-const fmt = (n) => n.toLocaleString('ru-RU').replace(/ | /g, ' ');
+const fmt = (n) => n.toLocaleString('en-US');
 
-/* ============================== ЭКРАНЫ ============================== */
+/* ============================== SCREENS ============================== */
 function show(id) {
   ['s-intro', 's-quiz', 's-loading', 's-result'].forEach((s) => { $(s).hidden = s !== id; });
   window.scrollTo(0, 0);
@@ -206,7 +206,7 @@ function show(id) {
 function renderQuestion() {
   const i = state.step, Q = QUESTIONS[i];
   $('q-count').textContent = `${i + 1}/${QUESTIONS.length}`;
-  $('q-kicker').textContent = `Вопрос ${i + 1} из ${QUESTIONS.length}`;
+  $('q-kicker').textContent = `Question ${i + 1} of ${QUESTIONS.length}`;
   $('progress').setAttribute('aria-valuenow', i + 1);
   $('progress-bar').style.width = `${((i + 1) / QUESTIONS.length) * 100}%`;
   $('q-title').textContent = Q.q;
@@ -245,7 +245,7 @@ function pick(n, el) {
 
 async function finish(fast = false) {
   show('s-loading');
-  const texts = ['Считаю твой 2026…', 'Сверяю промпты…', 'Определяю архетип…'];
+  const texts = ['Crunching your 2026…', 'Checking your prompts…', 'Finding your archetype…'];
   let k = 0;
   const iv = setInterval(() => { k = (k + 1) % texts.length; $('loading-text').textContent = texts[k]; }, 550);
   const R = compute(state.answers);
@@ -256,20 +256,20 @@ async function finish(fast = false) {
 
   if (state.blobUrl) URL.revokeObjectURL(state.blobUrl);
   state.blobUrl = URL.createObjectURL(blob);
-  state.file = new File([blob], `moi-ii-${CONFIG.YEAR}-${R.key}.png`, { type: 'image/png' });
+  state.file = new File([blob], `my-ai-${CONFIG.YEAR}-${R.key}.png`, { type: 'image/png' });
   const img = $('card-img');
   img.src = state.blobUrl;
-  img.alt = `Карточка: мой ИИ-архетип ${CONFIG.YEAR} — ${R.name}. Редкость ${R.rarity}%. ${fmt(R.yearHours)} часов сэкономлено, ${fmt(R.yearPrompts)} промптов за год. Отметь ${handle()}.`;
+  img.alt = `Card: my AI archetype ${CONFIG.YEAR}: ${R.name}. Rarity ${R.rarity}%. ${fmt(R.yearHours)} hours saved, ${fmt(R.yearPrompts)} prompts this year. Tag ${handle()}.`;
   $('r-title').textContent = R.name;
   $('r-desc').textContent = R.desc;
-  $('r-bonus-arch').textContent = `«${R.name}»`;
+  $('r-bonus-arch').textContent = `${R.name}`;
   const bl = document.getElementById('btn-bonus'); if (bl) bl.href = `bonus.html#${R.key}`;
   show('s-result');
   $('r-title').focus({ preventScroll: true });
   track('result_view', { archetype: R.key, rarity: R.rarity });
 }
 
-/* ============================== КАРТОЧКА 1080×1920 ============================== */
+/* ============================== CARD 1080×1920 ============================== */
 const W = 1080, H = 1920, PAD = 84;
 const C = { bg: '#07080A', lime: '#C6FF3D', text: '#F3F5F0', muted: '#9AA0A8', soft: '#CDD1D6', line: 'rgba(255,255,255,0.10)' };
 const F = {
@@ -281,14 +281,14 @@ const F = {
 
 async function fontsReady() {
   if (!document.fonts) return;
-  await Promise.all([F.black(100), F.xb(40), F.sb(40), F.rg(40)].map((f) => document.fonts.load(f, 'ИИAa0')));
+  await Promise.all([F.black(100), F.xb(40), F.sb(40), F.rg(40)].map((f) => document.fonts.load(f, 'AIAa0')));
 }
 
 function wrap(ctx, text, maxW) {
-  // Токены: слова; составные слова можно перенести после дефиса («Нейро-/предприниматель»).
+  // Tokens: words; compound words may wrap after a hyphen.
   const toks = [];
   text.split(' ').forEach((w, wi) => {
-    const parts = w.replace(/-(?=[^-])/g, '-\u0001').split('\u0001'); // без lookbehind: старый Safari
+    const parts = w.replace(/-(?=[^-])/g, '-\u0001').split('\u0001'); // no lookbehind: old Safari
     parts.forEach((p, i) => toks.push({ p, space: wi > 0 && i === 0 }));
   });
   const lines = [];
@@ -301,7 +301,7 @@ function wrap(ctx, text, maxW) {
   if (cur) lines.push(cur);
   return lines;
 }
-// Подбирает размер шрифта, чтобы текст влез в maxLines строк и ни одна строка не была шире maxW.
+// Picks a font size so the text fits in maxLines lines, none wider than maxW.
 function fit(ctx, text, font, maxW, maxLines, start, min, track = 0) {
   for (let s = start; s >= min; s -= 2) {
     ctx.font = font(s);
@@ -336,7 +336,7 @@ async function drawCard(R) {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
 
-  // Фон: почти чёрный, лаймовое свечение, сетка, огромное «26»
+  // Background: near-black, lime glow, grid, giant "26"
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   let g = ctx.createRadialGradient(W * 0.9, 120, 0, W * 0.9, 120, 900);
   g.addColorStop(0, 'rgba(198,255,61,0.22)'); g.addColorStop(1, 'rgba(198,255,61,0)');
@@ -360,22 +360,22 @@ async function drawCard(R) {
   ctx.strokeText(String(CONFIG.YEAR).slice(2), W + 40, 1430);
   ctx.restore();
 
-  // Верхняя строка (ниже зоны аватара Instagram ~0–200 px)
+  // Top line (below Instagram's avatar zone ~0–200 px)
   let y = 236;
   ctx.fillStyle = C.lime; ctx.beginPath(); ctx.arc(PAD + 9, y - 11, 9, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.text; ctx.font = F.xb(32);
-  spaced(ctx, `МОЙ ИИ — ${CONFIG.YEAR}`, PAD + 32, y, 3);
+  spaced(ctx, `MY AI · ${CONFIG.YEAR}`, PAD + 32, y, 3);
   ctx.textAlign = 'right'; ctx.fillStyle = C.muted; ctx.font = F.sb(26);
   spaced(ctx, 'AI WRAPPED', W - PAD, y, 4);
   ctx.textAlign = 'left';
 
-  // Рамка для стикера «Упоминание»
+  // Frame for the Mention sticker
   y = 288;
   const boxH = 186, boxW = W - PAD * 2;
   rr(ctx, PAD, y, boxW, boxH, 36);
   ctx.fillStyle = 'rgba(198,255,61,0.07)'; ctx.fill();
   ctx.setLineDash([18, 14]); ctx.lineWidth = 4; ctx.strokeStyle = C.lime; ctx.stroke(); ctx.setLineDash([]);
-  const t1a = 'Отметь ', t1b = handle(), t1c = ' —';
+  const t1a = 'Tag ', t1b = handle(), t1c = '';
   let s1 = 60;
   ctx.font = F.xb(s1);
   while (ctx.measureText(t1a + t1b + t1c).width > boxW - 80 && s1 > 36) { s1 -= 2; ctx.font = F.xb(s1); }
@@ -389,9 +389,9 @@ async function drawCard(R) {
   ctx.fillText(CONFIG.BONUS, W / 2, y + 146);
   ctx.textAlign = 'left';
 
-  // --- Вёрстка середины: сначала меряем, потом раскладываем по свободной высоте ---
-  const QY = 1508, QS = 196;                // подвал: QR 196 px, заканчивается на 1704 (выше поля «Ответить»)
-  const top = y + boxH, bottom = QY - 64;   // свободная зона между рамкой и подвалом
+  // --- Middle layout: measure first, then distribute over the free height ---
+  const QY = 1508, QS = 196;                // footer: QR 196 px, ends at 1704 (above the Reply field)
+  const top = y + boxH, bottom = QY - 64;   // free zone between the frame and the footer
   const RH = 128, TH = 214, PLAN = 40;
   let nm, tg, natural;
   for (let start = 168; start >= 96; start -= 12) {
@@ -405,10 +405,10 @@ async function drawCard(R) {
   const extra = Math.max(0, bottom - top - natural.sum);
   const gA = 70 + extra * 0.35, gB = 48 + extra * 0.3, gC = 30 + extra * 0.2;
 
-  // Архетип
+  // Archetype
   y = top + gA + 28;
   ctx.fillStyle = C.lime; ctx.font = F.xb(28);
-  spaced(ctx, `ТВОЙ ИИ-АРХЕТИП ${CONFIG.YEAR}`, PAD, y, 5);
+  spaced(ctx, `YOUR AI ARCHETYPE ${CONFIG.YEAR}`, PAD, y, 5);
   y += 30;
   ctx.font = F.black(nm.size); ctx.fillStyle = C.text;
   const nlh = nm.size * 0.98;
@@ -421,22 +421,22 @@ async function drawCard(R) {
   tg.lines.forEach((l, i) => ctx.fillText(l, PAD, y + tg.size + i * tg.size * 1.32));
   y += natural.tagH + gB;
 
-  // Редкость
+  // Rarity
   rr(ctx, PAD, y, W - PAD * 2, RH, 30); ctx.fillStyle = C.lime; ctx.fill();
   ctx.fillStyle = C.bg; ctx.font = F.xb(26);
-  spaced(ctx, 'РЕДКОСТЬ АРХЕТИПА', PAD + 40, y + 54, 3);
-  ctx.font = F.sb(30); ctx.fillText('чем меньше %, тем ты уникальнее', PAD + 40, y + 94);
+  spaced(ctx, 'ARCHETYPE RARITY', PAD + 40, y + 54, 3);
+  ctx.font = F.sb(30); ctx.fillText('the lower the %, the rarer you are', PAD + 40, y + 94);
   ctx.font = F.black(96); ctx.textAlign = 'right';
   ctx.fillText(`${R.rarity}%`, W - PAD - 36, y + 98);
   ctx.textAlign = 'left';
   y += RH + 24;
 
-  // Статистика года: три плитки
+  // Year stats: three tiles
   const gap = 20, tw = (W - PAD * 2 - gap * 2) / 3;
   const stats = [
-    { v: `${fmt(R.yearHours)} ч`, l: ['часов', 'сэкономлено'] },
-    { v: fmt(R.yearPrompts), l: ['промптов', 'за год'] },
-    { v: R.tool, l: ['главный ИИ', 'года'] },
+    { v: `${fmt(R.yearHours)}h`, l: ['hours', 'saved'] },
+    { v: fmt(R.yearPrompts), l: ['prompts', 'this year'] },
+    { v: R.tool, l: ['top AI', 'of the year'] },
   ];
   stats.forEach((st, i) => {
     const tx = PAD + i * (tw + gap);
@@ -451,7 +451,7 @@ async function drawCard(R) {
   });
   y += TH + gC;
 
-  // План на следующий год
+  // Plan for next year
   ctx.font = F.sb(32);
   const planPre = `${CONFIG.YEAR + 1} →  `;
   ctx.fillStyle = C.lime; ctx.fillText(planPre, PAD, y + 32);
@@ -460,7 +460,7 @@ async function drawCard(R) {
   while (ctx.measureText(R.plan).width > W - PAD - px && ps > 22) { ps -= 2; ctx.font = F.sb(ps); }
   ctx.fillStyle = C.text; ctx.fillText(R.plan, px, y + 32);
 
-  // Подвал: QR + ссылка (выше зоны «Отправить сообщение» ~1740–1920)
+  // Footer: QR + link (above the Send message zone ~1740–1920)
   const qs = QS, qy = QY, qx = PAD;
   rr(ctx, qx, qy, qs, qs, 24); ctx.fillStyle = '#FFFFFF'; ctx.fill();
   const url = appUrl();
@@ -471,17 +471,17 @@ async function drawCard(R) {
     if (qr.get(xx, yy)) ctx.fillRect(qx + 14 + xx * qm, qy + 14 + yy * qm, Math.ceil(qm), Math.ceil(qm));
   }
   const fx = qx + qs + 36, fw = W - PAD - fx;
-  ctx.fillStyle = C.text; ctx.font = F.xb(38); ctx.fillText('Узнай свой ИИ-2026:', fx, qy + 62);
+  ctx.fillStyle = C.text; ctx.font = F.xb(38); ctx.fillText('Get your AI 2026:', fx, qy + 62);
   let us = 40; ctx.font = F.sb(us);
   const su = shortUrl();
   while (ctx.measureText(su).width > fw && us > 22) { us -= 2; ctx.font = F.sb(us); }
   ctx.fillStyle = C.lime; ctx.fillText(su, fx, qy + 116);
-  ctx.fillStyle = C.muted; ctx.font = F.rg(28); ctx.fillText(`6 тапов · by ${handle()}`, fx, qy + 168);
+  ctx.fillStyle = C.muted; ctx.font = F.rg(28); ctx.fillText(`6 taps · by ${handle()}`, fx, qy + 168);
 
   return new Promise((res) => cv.toBlob(res, 'image/png'));
 }
 
-/* ============================== ПОДЕЛИТЬСЯ ============================== */
+/* ============================== SHARE ============================== */
 function toast(msg) {
   const t = $('toast');
   t.textContent = msg; t.classList.add('is-on');
@@ -498,7 +498,7 @@ async function copyHandle(src) {
     try { ok = document.execCommand('copy'); } catch {}
     ta.remove();
   }
-  toast(ok ? `${text} скопирован` : `Ник: ${text}`);
+  toast(ok ? `${text} copied` : `Handle: ${text}`);
   track('copy_handle', { src, ok });
 }
 
@@ -519,28 +519,28 @@ async function share() {
   if (!state.file) return;
   track('share_click', { archetype: state.result.key });
   const data = { files: [state.file] };
-  // Сам файл без текста: так Instagram в системном меню чаще предлагает «Истории».
+  // File only, no text: this way the share sheet offers Instagram Stories more often.
   if (navigator.canShare && navigator.canShare(data)) {
     try {
       await navigator.share(data);
       track('share_done', { archetype: state.result.key });
-      toast(`Не забудь стикер «Упоминание» → ${handle()}`);
+      toast(`Don’t forget the Mention sticker → ${handle()}`);
     } catch (e) {
       if (e && e.name === 'AbortError') track('share_cancel');
-      else { downloadCard(); openSheet('Системное меню не открылось, поэтому я сохранил картинку. Дальше 4 шага:'); track('share_fallback', { reason: e && e.name }); }
+      else { downloadCard(); openSheet('The share menu didn’t open, so the image was saved. Now 4 steps:'); track('share_fallback', { reason: e && e.name }); }
     }
     return;
   }
   downloadCard();
   openSheet(isInApp()
-    ? 'Во встроенном браузере Instagram картинка может не сохраниться. Удержи палец на карточке → «Сохранить», или открой страницу в Safari/Chrome. Дальше:'
-    : 'Картинка в загрузках / галерее. Теперь 4 шага:');
+    ? 'Instagram’s in-app browser may not save the image. Long-press the card → Save, or open this page in Safari/Chrome. Then:'
+    : 'The image is in your downloads / gallery. Now 4 steps:');
   track('share_fallback', { reason: 'unsupported' });
 }
 
 const isInApp = () => /Instagram|FBAN|FBAV/i.test(navigator.userAgent || '');
 
-/* ============================== СТАРТ ============================== */
+/* ============================== START ============================== */
 function start() {
   state.step = 0; state.answers = [];
   show('s-quiz');
@@ -574,7 +574,7 @@ function init() {
   });
   $('btn-restart').addEventListener('click', () => { track('restart', { from: state.result && state.result.key }); show('s-intro'); $('intro-title').focus(); });
 
-  // Демо/тест: ?demo=1[&a=1,0,3,5,2,1] — сразу результат; ?q=N — открыть вопрос N.
+  // Demo/test: ?demo=1[&a=1,0,3,5,2,1] shows the result; ?q=N opens question N.
   const p = new URLSearchParams(location.search);
   if (p.get('demo')) {
     const a = (p.get('a') || '1,0,4,4,2,1').split(',').map(Number);
@@ -587,7 +587,7 @@ function init() {
   }
 }
 
-// Тестовый хук: data URL текущей карточки.
+// Test hook: data URL of the current card.
 window.__cardDataURL = () => $('card-canvas').toDataURL('image/png');
 
 init();
