@@ -191,3 +191,8 @@ main {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.twin { margin: 22px 0 0; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-2); }
+.twin .kicker { margin: 0; }
+.twin__name { margin: 6px 0 0; font-size: 24px; font-weight: 800; color: var(--text); }
+.twin__lead { margin: 6px 0 14px; font-size: 15px; color: #cfd3d8; }

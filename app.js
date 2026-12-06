@@ -171,6 +171,9 @@ function compute(answers) {
   let key = ORDER[0];
   for (const k of ORDER) if (score[k] > score[key]) key = k;
   const A = ARCHETYPES[key];
+  // AI twin: the runner-up archetype, the one you're closest to besides your own.
+  let twin = ORDER.find((k) => k !== key);
+  for (const k of ORDER) if (k !== key && score[k] > score[twin]) twin = k;
 
   const hours = QUESTIONS[2].options[answers[2]].v;
   const prompts = QUESTIONS[4].options[answers[4]].v;
@@ -188,6 +191,7 @@ function compute(answers) {
 
   return {
     key, ...A, rarity, yearHours, yearPrompts,
+    twin, twinName: ARCHETYPES[twin].name,
     workDays: Math.round(yearHours / 8),
     tool: QUESTIONS[0].options[answers[0]].short,
     plan: QUESTIONS[5].options[answers[5]].short,
@@ -263,6 +267,7 @@ async function finish(fast = false) {
   $('r-title').textContent = R.name;
   $('r-desc').textContent = R.desc;
   $('r-bonus-arch').textContent = `${R.name}`;
+  $('r-twin').textContent = R.twinName;
   const bl = document.getElementById('btn-bonus'); if (bl) bl.href = `bonus.html#${R.key}`;
   show('s-result');
   $('r-title').focus({ preventScroll: true });
@@ -515,6 +520,20 @@ function openSheet(lead) {
 }
 function closeSheet() { $('sheet').hidden = true; $('btn-share').focus(); }
 
+async function challenge() {
+  const R = state.result;
+  const url = appUrl() + (appUrl().includes('?') ? '&' : '?') + 'utm_source=friend&utm_medium=challenge';
+  const text = `I'm ${/^[AEIOU]/.test(R.name) ? 'an' : 'a'} ${R.name} (${R.rarity}% rarity). What's your AI 2026? 6 taps:`;
+  track('challenge_click', { archetype: R.key });
+  if (navigator.share) {
+    try { await navigator.share({ title: 'My AI 2026', text, url }); track('challenge_done', { archetype: R.key }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  let ok = false;
+  try { await navigator.clipboard.writeText(`${text} ${url}`); ok = true; } catch {}
+  toast(ok ? 'Link copied. Send it to a friend' : url);
+}
+
 async function share() {
   if (!state.file) return;
   track('share_click', { archetype: state.result.key });
@@ -561,6 +580,7 @@ function init() {
   });
   $('btn-share').addEventListener('click', share);
   $('btn-copy').addEventListener('click', () => copyHandle('result'));
+  $('btn-challenge').addEventListener('click', challenge);
   $('sheet-copy').addEventListener('click', () => copyHandle('sheet'));
   $('sheet-close').addEventListener('click', closeSheet);
   $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); });
