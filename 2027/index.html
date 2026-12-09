@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09070F">
+  <meta name="color-scheme" content="dark">
+  <title>Founder AI Horoscope 2027: 3 taps, your year ahead</title>
+  <meta name="description" content="Birth month, startup stage, main AI tool. 3 taps to your 2027 founder forecast, AI totem and lucky prompt. For fun. No sign-up.">
+  <meta property="og:title" content="Founder AI Horoscope 2027">
+  <meta property="og:description" content="3 taps: your 2027 founder forecast, AI totem, lucky prompt and a card for Stories. For fun.">
+  <meta property="og:type" content="website">
+  <link rel="preload" href="fonts/Inter-ExtraBold.woff2?v=h1" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InterDisplay-Black.woff2?v=h1" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309070F'/%3E%3Cpath d='M14 44L26 22L40 30L50 14' fill='none' stroke='%23B48CFF' stroke-width='2.5' opacity='.6'/%3E%3Cg fill='%23B48CFF'%3E%3Ccircle cx='14' cy='44' r='4'/%3E%3Ccircle cx='26' cy='22' r='5'/%3E%3Ccircle cx='40' cy='30' r='4'/%3E%3Ccircle cx='50' cy='14' r='5'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css?v=h1">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="inapp" id="inapp" hidden role="note">
+    <strong>You’re in Instagram’s in-app browser.</strong>
+    To share the card to Stories, open this page in Safari or Chrome: tap <b>•••</b> at the top → “Open in browser”.
+  </div>
+
+  <main id="app">
+    <!-- INTRO -->
+    <section class="screen screen--intro" id="s-intro" aria-labelledby="intro-title">
+      <div class="intro__top">
+        <span class="chip"><span class="dot" aria-hidden="true"></span>2027 forecast</span>
+      </div>
+      <div class="intro__body">
+        <h1 id="intro-title" class="intro__title" tabindex="-1">Founder AI <span class="accent">Horoscope</span> 2027</h1>
+        <p class="intro__lead">Your birth month, your startup stage, your main AI tool. Get your 2027 founder forecast, your AI totem, a lucky prompt and your best co-founder sign.</p>
+        <ul class="intro__facts">
+          <li><b>3</b><span>taps</span></li>
+          <li><b>12</b><span>signs × 6 totems</span></li>
+          <li><b>9:16</b><span>card for Stories</span></li>
+        </ul>
+      </div>
+      <div class="intro__cta">
+        <button class="btn btn--primary" id="btn-start" type="button">Read my 2027 stars</button>
+        <p class="fine">No sign-up. Runs in your browser, nothing is sent anywhere.<br><span class="disclaimer">For fun. Not financial advice.</span></p>
+      </div>
+    </section>
+
+    <!-- QUESTIONS -->
+    <section class="screen screen--quiz" id="s-quiz" hidden aria-labelledby="q-title">
+      <header class="quiz__head">
+        <button class="iconbtn" id="btn-back" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="progress">
+          <div class="progress__bar" id="progress-bar"></div>
+        </div>
+        <span class="quiz__count" id="q-count">1/3</span>
+      </header>
+      <div class="quiz__body" id="q-body">
+        <p class="kicker" id="q-kicker">Step 1</p>
+        <h2 class="quiz__title" id="q-title" tabindex="-1"></h2>
+        <p class="quiz__hint" id="q-hint" hidden></p>
+        <div class="options" id="q-options" role="group" aria-labelledby="q-title"></div>
+      </div>
+    </section>
+
+    <!-- LOADING -->
+    <section class="screen screen--loading" id="s-loading" hidden aria-live="polite">
+      <div class="loader" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="loading__text" id="loading-text">Aligning the stars…</p>
+    </section>
+
+    <!-- RESULT -->
+    <section class="screen screen--result" id="s-result" hidden aria-labelledby="r-title">
+      <p class="kicker">Your 2027 founder forecast</p>
+      <h2 class="result__title" id="r-title" tabindex="-1"></h2>
+      <p class="result__tagline" id="r-tagline"></p>
+      <p class="result__totem"><span class="label">AI totem</span> <b id="r-totem"></b> <span id="r-totem-line"></span></p>
+
+      <ol class="forecast" aria-label="2027 forecast by quarter">
+        <li><span class="forecast__q">Q1</span><span id="r-q1"></span></li>
+        <li><span class="forecast__q">Q2–Q3</span><span id="r-q2"></span></li>
+        <li><span class="forecast__q">Q4</span><span id="r-q3"></span></li>
+      </ol>
+
+      <div class="traits">
+        <div class="trait trait--power">
+          <p class="trait__label">Lucky prompt</p>
+          <p class="trait__text" id="r-prompt"></p>
+          <button class="minibtn" id="btn-copy-prompt" type="button">Copy prompt</button>
+        </div>
+        <div class="trait trait--fail">
+          <p class="trait__label">Avoid in 2027</p>
+          <p class="trait__text" id="r-avoid"></p>
+        </div>
+      </div>
+      <p class="disclaimer disclaimer--result">For fun. Not financial advice.</p>
+
+      <figure class="card-preview">
+        <img id="card-img" alt="" width="1080" height="1920">
+      </figure>
+
+      <div class="actions">
+        <button class="btn btn--primary" id="btn-share" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>
+          Share to Stories
+        </button>
+        <button class="btn btn--ghost" id="btn-copy" type="button"><span>Copy <span id="handle-label">@alvasilev</span></span></button>
+      </div>
+
+      <ol class="steps" aria-label="How to share">
+        <li><b>Tap “Share to Stories”</b> and pick Instagram → Story.</li>
+        <li><b>Add a Mention sticker</b>, type <span class="accent handle-text">@alvasilev</span> and drop it on the frame at the top of the card.</li>
+        <li><b>Tag your best co-founder sign</b> (see below) so they read their own 2027. Friends can also scan the QR.</li>
+      </ol>
+
+      <div class="twin">
+        <p class="kicker">Best co-founder sign</p>
+        <p class="twin__name" id="r-mate"></p>
+        <p class="twin__lead" id="r-mate-cta"></p>
+        <button class="btn btn--ghost" id="btn-challenge" type="button">Challenge a friend</button>
+      </div>
+
+      <button class="btn btn--text" id="btn-restart" type="button">Take it again</button>
+      <a class="also" id="btn-sister" href="https://ai2026.unyly.org/">Also try: <b>My AI 2026</b> →</a>
+      <a class="also" id="btn-sister2" href="https://ai2026.unyly.org/agent/">Also try: <b>Which AI agent are you?</b> →</a>
+      <p class="fine">by <span class="handle-text">@alvasilev</span> · <span class="disclaimer">For fun. Not financial advice.</span></p>
+    </section>
+  </main>
+
+  <!-- Instructions when the system share sheet is unavailable -->
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet__panel">
+      <h3 id="sheet-title" tabindex="-1">Card saved</h3>
+      <p class="sheet__lead" id="sheet-lead">Now post it to your Stories in 4 steps:</p>
+      <ol class="steps steps--sheet">
+        <li>Open <b>Instagram</b> → swipe right or tap “+” → <b>Story</b>.</li>
+        <li>Pick the image from your gallery (the latest photo).</li>
+        <li>Tap stickers → <b>Mention</b> → <span class="accent handle-text">@alvasilev</span>. Place it on the frame at the top.</li>
+        <li>Post it. Friends will see your 2027 forecast and the QR.</li>
+      </ol>
+      <div class="sheet__actions">
+        <button class="btn btn--ghost" id="sheet-copy" type="button"><span>Copy <span class="handle-text">@alvasilev</span></span></button>
+        <button class="btn btn--primary" id="sheet-close" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <canvas id="card-canvas" width="1080" height="1920" hidden></canvas>
+
+  <script src="qr.js?v=h1"></script>
+  <script src="app.js?v=h1"></script>
+</body>
+</html>
